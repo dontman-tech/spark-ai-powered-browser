@@ -1,0 +1,1642 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>SPARK AI Assistant</title>
+    <!-- Preload critical fonts -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital@0;1&display=swap" as="style">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital@0;1&display=swap">
+    
+    <!-- Inline critical CSS to avoid external dependencies -->
+    <style>
+        /* Base styles */
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --light-bg: #FFFFFF;
+            --light-card: #F5F5F5;
+            --light-border: #E5E5E5;
+            --dark-bg: #181818;
+            --dark-card: #232323;
+            --dark-border: #333333;
+            --text-dark: #1F2937;
+            --text-light: #F9FAFB;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.5;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Dark mode */
+        body.dark {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+        
+        /* Layout components */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        main {
+            flex: 1;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 8rem);
+        }
+        
+        footer {
+            background-color: var(--light-card);
+            padding: 0.75rem;
+            border-top: 1px solid var(--light-border);
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6B7280;
+        }
+        
+        body.dark footer {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+            color: #9CA3AF;
+        }
+        
+        /* Utility classes */
+        .flex {
+            display: flex;
+        }
+        
+        .flex-col {
+            flex-direction: column;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .items-start {
+            align-items: flex-start;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .justify-center {
+            justify-content: center;
+        }
+        
+        .space-x-2 > * + * {
+            margin-left: 0.5rem;
+        }
+        
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+        
+        .h-8 {
+            height: 2rem;
+        }
+        
+        .w-8 {
+            width: 2rem;
+        }
+        
+        .h-6 {
+            height: 1.5rem;
+        }
+        
+        .w-6 {
+            width: 1.5rem;
+        }
+        
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+        
+        .rounded-sm {
+            border-radius: 0.25rem;
+        }
+        
+        .rounded-full {
+            border-radius: 9999px;
+        }
+        
+        .shadow-md {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .text-xl {
+            font-size: 1.25rem;
+        }
+        
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        
+        .text-base {
+            font-size: 1rem;
+        }
+        
+        .font-bold {
+            font-weight: 700;
+        }
+        
+        .font-medium {
+            font-weight: 500;
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .mb-1 {
+            margin-bottom: 0.25rem;
+        }
+        
+        .ml-3 {
+            margin-left: 0.75rem;
+        }
+        
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+        
+        .p-4 {
+            padding: 1rem;
+        }
+        
+        .p-3 {
+            padding: 0.75rem;
+        }
+        
+        .p-2 {
+            padding: 0.5rem;
+        }
+        
+        .py-2 {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+        
+        .pl-4 {
+            padding-left: 1rem;
+        }
+        
+        .pr-10 {
+            padding-right: 2.5rem;
+        }
+        
+        .border {
+            border-width: 1px;
+            border-style: solid;
+        }
+        
+        .border-t {
+            border-top-width: 1px;
+            border-top-style: solid;
+        }
+        
+        .flex-1 {
+            flex: 1 1 0%;
+        }
+        
+        .flex-shrink-0 {
+            flex-shrink: 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .relative {
+            position: relative;
+        }
+        
+        .absolute {
+            position: absolute;
+        }
+        
+        .bottom-3 {
+            bottom: 0.75rem;
+        }
+        
+        .right-3 {
+            right: 0.75rem;
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        .w-64 {
+            width: 16rem;
+        }
+        
+        .overflow-y-auto {
+            overflow-y: auto;
+        }
+        
+        .resize-none {
+            resize: none;
+        }
+        
+        .focus\:outline-none:focus {
+            outline: none;
+        }
+        
+        .focus\:ring-2:focus {
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+        
+        .transition-colors {
+            transition-property: background-color, border-color, color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .appearance-none {
+            appearance: none;
+        }
+        
+        .cursor-pointer {
+            cursor: pointer;
+        }
+        
+        .gap-2 {
+            gap: 0.5rem;
+        }
+        
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        
+        .max-w-\[85\%\] {
+            max-width: 85%;
+        }
+        
+        .inset-y-0 {
+            top: 0;
+            bottom: 0;
+        }
+        
+        .text-white {
+            color: white;
+        }
+        
+        .text-gray-500 {
+            color: #6B7280;
+        }
+        
+        .text-gray-600 {
+            color: #4B5563;
+        }
+        
+        .text-gray-700 {
+            color: #374151;
+        }
+        
+        body.dark .text-gray-300 {
+            color: #D1D5DB;
+        }
+        
+        body.dark .text-gray-400 {
+            color: #9CA3AF;
+        }
+        
+        .text-red-500 {
+            color: #EF4444;
+        }
+        
+        .hover\:text-red-700:hover {
+            color: #B91C1C;
+        }
+        
+        .hover\:text-primary:hover {
+            color: var(--primary);
+        }
+        
+        body.dark .hover\:text-primary-light:hover {
+            color: var(--primary-light);
+        }
+        
+        .fill-current {
+            fill: currentColor;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary);
+        }
+        
+        .bg-gray-200 {
+            background-color: #E5E7EB;
+        }
+        
+        .bg-gray-300 {
+            background-color: #D1D5DB;
+        }
+        
+        .hover\:bg-gray-300:hover {
+            background-color: #D1D5DB;
+        }
+        
+        .hover\:bg-primary-dark:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .bg-white {
+            background-color: white;
+        }
+        
+        .bg-red-500 {
+            background-color: #EF4444;
+        }
+        
+        /* Dark mode specific backgrounds */
+        body.dark .bg-dark-bg {
+            background-color: var(--dark-bg);
+        }
+        
+        body.dark .bg-dark-card {
+            background-color: var(--dark-card);
+        }
+        
+        body.dark .bg-gray-600 {
+            background-color: #4B5563;
+        }
+        
+        body.dark .bg-gray-700 {
+            background-color: #374151;
+        }
+        
+        body.dark .bg-gray-800 {
+            background-color: #1F2937;
+        }
+        
+        body.dark .hover\:bg-gray-600:hover {
+            background-color: #4B5563;
+        }
+        
+        /* Light mode backgrounds */
+        .bg-light-card {
+            background-color: var(--light-card);
+        }
+        
+        .border-light-border {
+            border-color: var(--light-border);
+        }
+        
+        body.dark .border-dark-border {
+            border-color: var(--dark-border);
+        }
+        
+        /* Inputs and form elements */
+        textarea, select, input {
+            background-color: var(--light-card);
+            border: 1px solid var(--light-border);
+            border-radius: 0.5rem;
+        }
+        
+        body.dark textarea, 
+        body.dark select, 
+        body.dark input {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+            color: var(--text-light);
+        }
+        
+        button:focus, 
+        textarea:focus, 
+        select:focus, 
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Markdown styling */
+        .markdown p {
+            margin-bottom: 1rem;
+        }
+
+        .markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .markdown h1 { font-size: 1.75rem; }
+        .markdown h2 { font-size: 1.5rem; }
+        .markdown h3 { font-size: 1.25rem; }
+
+        .markdown ul, .markdown ol {
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+
+        .markdown ul { list-style-type: disc; }
+        .markdown ol { list-style-type: decimal; }
+
+        .markdown code {
+            font-family: monospace;
+            background-color: rgba(0, 0, 0, 0.1);
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+        }
+
+        body.dark .markdown code {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .markdown pre {
+            background-color: rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        body.dark .markdown pre {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .markdown pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .markdown a {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        body.dark .markdown a {
+            color: var(--primary-light);
+        }
+
+        .markdown img {
+            max-width: 100%;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .markdown blockquote {
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-left: 0;
+            margin-right: 0;
+            font-style: italic;
+        }
+
+        body.dark .markdown blockquote {
+            border-left-color: var(--primary-light);
+        }
+
+        .markdown table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .markdown th, .markdown td {
+            border: 1px solid var(--light-border);
+            padding: 0.5rem;
+        }
+
+        body.dark .markdown th, body.dark .markdown td {
+            border-color: var(--dark-border);
+        }
+
+        .markdown th {
+            background-color: var(--light-card);
+        }
+
+        body.dark .markdown th {
+            background-color: var(--dark-card);
+        }
+
+        /* Animation for the typing indicator */
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        .typing-dot {
+            animation: blink 1.4s infinite;
+            animation-fill-mode: both;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* Pulse animation for the send button */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Splash screen animations */
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes progressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes rotate3d {
+            0% { transform: rotateX(-20deg) rotateY(30deg); }
+            50% { transform: rotateX(0deg) rotateY(180deg); }
+            100% { transform: rotateX(-20deg) rotateY(390deg); }
+        }
+
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease-out, fadeOut 0.5s ease-in 6s forwards;
+        }
+
+        .splash-logo {
+            animation: scaleIn 0.5s ease-out;
+            margin-bottom: 1.5rem;
+        }
+        
+        .splash-text {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            color: #4B5563;
+            animation: fadeIn 1s ease-out 0.5s both;
+            margin-bottom: 2rem;
+        }
+
+        .progress-container {
+            width: 200px;
+            height: 4px;
+            background-color: #E5E7EB;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0;
+            animation: progressFill 6s ease-out forwards;
+        }
+
+        .cube-3d {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(30deg);
+            animation: rotate3d 10s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background-color: var(--primary);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 72px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .front {
+            transform: translateZ(60px);
+        }
+
+        .back {
+            transform: translateZ(-60px) rotateY(180deg);
+        }
+
+        .right {
+            transform: translateX(60px) rotateY(90deg);
+        }
+
+        .left {
+            transform: translateX(-60px) rotateY(-90deg);
+        }
+
+        .top {
+            transform: translateY(-60px) rotateX(90deg);
+        }
+
+        .bottom {
+            transform: translateY(60px) rotateX(-90deg);
+        }
+
+        body.dark #splash-screen {
+            background-color: var(--dark-bg);
+        }
+
+        body.dark .splash-text {
+            color: #D1D5DB;
+        }
+
+        body.dark .progress-container {
+            background-color: #333333;
+        }
+
+        .loading-status {
+            font-size: 0.8rem;
+            color: #6B7280;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+            text-align: center;
+        }
+
+        body.dark .loading-status {
+            color: #9CA3AF;
+        }
+        
+        /* Browser compatibility */
+        @supports not (transform-style: preserve-3d) {
+            .cube-3d {
+                display: none;
+            }
+            
+            .splash-logo::after {
+                content: 'S';
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 120px;
+                height: 120px;
+                background-color: var(--primary);
+                color: white;
+                font-size: 78px;
+                font-weight: bold;
+                border-radius: 4px;
+            }
+        }
+
+        /* Search result styling */
+        .search-result {
+            border: 1px solid var(--light-border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        body.dark .search-result {
+            border-color: var(--dark-border);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .search-result h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+        }
+
+        .search-result p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #6B7280;
+        }
+
+        body.dark .search-result p {
+            color: #9CA3AF;
+        }
+
+        .source-label {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">
+            <div class="cube-3d">
+                <div class="cube-face front">S</div>
+                <div class="cube-face back">S</div>
+                <div class="cube-face right">S</div>
+                <div class="cube-face left">S</div>
+                <div class="cube-face top">S</div>
+                <div class="cube-face bottom">S</div>
+            </div>
+        </div>
+        <div class="splash-text text-xl">SPARK AI made by TAMIF Systems</div>
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        <div class="loading-status">Initializing AI systems...</div>
+    </div>
+
+    <header>
+        <div class="container flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-primary flex items-center justify-center text-white font-bold shadow-lg">
+                    S
+                </div>
+                <h1 class="text-xl font-bold">SPARK AI Assistant</h1>
+            </div>
+            <div class="text-sm opacity-75">Web-Powered AI</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="mb-4 flex justify-between items-center">
+            <div class="relative w-64">
+                <select id="sourceSelector" class="w-full bg-light-card border border-light-border rounded-lg px-4 py-2 appearance-none cursor-pointer focus:outline-none focus:ring-2 text-base">
+                    <option value="smart">Smart Search</option>
+                    <option value="wikipedia">Wikipedia</option>
+                    <option value="news">Latest News</option>
+                    <option value="weather">Weather</option>
+                    <option value="web">Web Search</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="relative w-64">
+                <input type="text" id="locationInput" placeholder="Your location (for weather)" class="w-full bg-light-card border border-light-border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 text-base">
+            </div>
+            <button id="clearChat" class="bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 text-sm font-medium transition-colors">
+                Clear Chat
+            </button>
+        </div>
+
+        <div id="chatContainer" class="flex-1 overflow-y-auto bg-light-card rounded-lg p-4 mb-4 border border-light-border">
+            <div class="flex-col space-y-4">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 bg-primary text-white font-bold rounded-sm h-8 w-8 flex items-center justify-center shadow-md">
+                        S
+                    </div>
+                    <div class="ml-3 bg-white rounded-lg py-2 px-4 max-w-[85%]">
+                        <div class="markdown">
+                            <p>🌐 Hi! I'm SPARK, your web-powered AI assistant. I can search the internet and provide you with real-time information!</p>
+                            <p>I can help you with:</p>
+                            <ul>
+                                <li><strong>Smart Search:</strong> Intelligent web searching with multiple sources</li>
+                                <li><strong>Wikipedia:</strong> Factual information from Wikipedia</li>
+                                <li><strong>Latest News:</strong> Current news and events</li>
+                                <li><strong>Weather:</strong> Real-time weather information</li>
+                                <li><strong>Web Search:</strong> General web search results</li>
+                            </ul>
+                            <p>Just ask me anything and I'll search the web for you!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex space-x-2">
+            <div class="relative flex-1">
+                <textarea id="userInput" rows="2" placeholder="Ask me anything and I'll search the web for you..." class="w-full bg-light-card border border-light-border rounded-lg pl-4 pr-10 py-3 resize-none focus:outline-none focus:ring-2 text-base"></textarea>
+                <div id="attachmentButton" class="absolute bottom-3 right-3 text-gray-500 hover:text-primary cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+                    </svg>
+                </div>
+                <input type="file" id="fileInput" class="hidden" multiple>
+            </div>
+            <button id="sendButton" class="bg-primary hover:bg-primary-dark text-white rounded-lg p-3 flex-shrink-0 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13" />
+                    <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="attachmentPreview" class="mt-2 hidden">
+            <div class="bg-light-card rounded-lg p-2 border border-light-border">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-medium">Attachments</span>
+                    <button id="clearAttachments" class="text-red-500 hover:text-red-700 text-sm">Clear All</button>
+                </div>
+                <div id="attachmentsList" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        SPARK AI Assistant by TAMIF Systems - Web-Powered Search
+    </footer>
+
+    <script>
+        // Simple markdown parser
+        const simpleMarkdown = {
+            parse: function(text) {
+                if (!text) return '';
+                
+                // Process code blocks
+                text = text.replace(/```(\w*)([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+                
+                // Process inline code
+                text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+                
+                // Process headings
+                text = text.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+                text = text.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+                text = text.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+                
+                // Process lists
+                text = text.replace(/^\s*\*\s+(.*$)/gm, '<li>$1</li>');
+                text = text.replace(/^\s*-\s+(.*$)/gm, '<li>$1</li>');
+                text = text.replace(/^\s*\d+\.\s+(.*$)/gm, '<li>$1</li>');
+                
+                // Group list items
+                text = text.replace(/<li>(.*?)<\/li>\s*<li>/g, '<li>$1</li><li>');
+                text = text.replace(/<li>(.*?)<\/li>(?!\s*<li>)/g, '<ul><li>$1</li></ul>');
+                
+                // Process emphasis
+                text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                text = text.replace(/_([^_]+)_/g, '<em>$1</em>');
+                
+                // Process links
+                text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+                
+                // Process blockquotes
+                text = text.replace(/^\> (.*$)/gm, '<blockquote>$1</blockquote>');
+                
+                // Process paragraphs
+                text = text.replace(/^(?!<[a-z]).+/gm, function(match) {
+                    if (match.trim() === '') return '';
+                    return '<p>' + match + '</p>';
+                });
+                
+                return text;
+            }
+        };
+
+        // Web search functionality
+        class WebSearchEngine {
+            constructor() {
+                // CORS proxy for web requests
+                this.corsProxy = 'https://api.allorigins.win/raw?url=';
+                this.corsProxyAlt = 'https://corsproxy.io/?';
+            }
+
+            // Wikipedia search
+            async searchWikipedia(query) {
+                try {
+                    const searchUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                    const response = await fetch(searchUrl);
+                    const data = await response.json();
+                    
+                    if (data.extract) {
+                        return {
+                            title: data.title,
+                            content: data.extract,
+                            url: data.content_urls?.desktop?.page || '',
+                            source: 'Wikipedia'
+                        };
+                    } else {
+                        // Try search API if direct lookup fails
+                        const searchApiUrl = `https://en.wikipedia.org/api/rest_v1/page/search?q=${encodeURIComponent(query)}&limit=1`;
+                        const searchResponse = await fetch(searchApiUrl);
+                        const searchData = await searchResponse.json();
+                        
+                        if (searchData.pages && searchData.pages.length > 0) {
+                            const page = searchData.pages[0];
+                            return {
+                                title: page.title,
+                                content: page.description || page.excerpt,
+                                url: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.key)}`,
+                                source: 'Wikipedia'
+                            };
+                        }
+                    }
+                } catch (error) {
+                    console.error('Wikipedia search error:', error);
+                }
+                return null;
+            }
+
+            // News search using a free news API
+            async searchNews(query) {
+                try {
+                    // Using a public RSS feed parser
+                    const rssUrl = `https://feeds.feedburner.com/ndtvnews-latest`;
+                    const response = await fetch(`${this.corsProxy}${encodeURIComponent(rssUrl)}`);
+                    const xmlText = await response.text();
+                    
+                    // Parse RSS XML
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+                    const items = xmlDoc.querySelectorAll("item");
+                    
+                    const results = [];
+                    for (let i = 0; i < Math.min(3, items.length); i++) {
+                        const item = items[i];
+                        const title = item.querySelector("title")?.textContent || '';
+                        const description = item.querySelector("description")?.textContent || '';
+                        const link = item.querySelector("link")?.textContent || '';
+                        const pubDate = item.querySelector("pubDate")?.textContent || '';
+                        
+                        if (title.toLowerCase().includes(query.toLowerCase()) || 
+                            description.toLowerCase().includes(query.toLowerCase())) {
+                            results.push({
+                                title: title,
+                                content: description.replace(/<[^>]*>/g, ''), // Remove HTML tags
+                                url: link,
+                                source: 'Latest News',
+                                date: pubDate
+                            });
+                        }
+                    }
+                    
+                    return results.length > 0 ? results : [{
+                        title: "Latest News Headlines",
+                        content: "I found some recent news. Here are the latest headlines from major news sources.",
+                        url: "https://news.google.com",
+                        source: "News"
+                    }];
+                } catch (error) {
+                    console.error('News search error:', error);
+                    return [{
+                        title: "News Search",
+                        content: "I'm having trouble accessing news feeds at the moment. You can check the latest news on major news websites.",
+                        url: "https://news.google.com",
+                        source: "News"
+                    }];
+                }
+            }
+
+            // Weather search
+            async searchWeather(location) {
+                try {
+                    // Using OpenWeatherMap's free tier (no API key required for basic info)
+                    // Alternative: use wttr.in weather service
+                    const weatherUrl = `https://wttr.in/${encodeURIComponent(location)}?format=j1`;
+                    const response = await fetch(`${this.corsProxy}${encodeURIComponent(weatherUrl)}`);
+                    const data = await response.json();
+                    
+                    if (data.current_condition && data.current_condition[0]) {
+                        const current = data.current_condition[0];
+                        const location_info = data.nearest_area ? data.nearest_area[0] : null;
+                        
+                        return {
+                            title: `Weather in ${location}`,
+                            content: `Current temperature: ${current.temp_C}°C (${current.temp_F}°F)\n` +
+                                   `Condition: ${current.weatherDesc[0].value}\n` +
+                                   `Humidity: ${current.humidity}%\n` +
+                                   `Wind: ${current.windspeedKmph} km/h`,
+                            url: `https://wttr.in/${encodeURIComponent(location)}`,
+                            source: 'Weather'
+                        };
+                    }
+                } catch (error) {
+                    console.error('Weather search error:', error);
+                }
+                
+                return {
+                    title: `Weather Information`,
+                    content: `I'm having trouble accessing weather data for "${location}". Please check a weather website for current conditions.`,
+                    url: `https://weather.com/search/enhancedlocalsearch?where=${encodeURIComponent(location)}`,
+                    source: 'Weather'
+                };
+            }
+
+            // General web search using DuckDuckGo Instant Answer API
+            async searchWeb(query) {
+                try {
+                    // DuckDuckGo Instant Answer API
+                    const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+                    const response = await fetch(`${this.corsProxy}${encodeURIComponent(ddgUrl)}`);
+                    const data = await response.json();
+                    
+                    const results = [];
+                    
+                    // Check for instant answer
+                    if (data.Answer) {
+                        results.push({
+                            title: "Instant Answer",
+                            content: data.Answer,
+                            url: data.AnswerURL || '',
+                            source: 'DuckDuckGo'
+                        });
+                    }
+                    
+                    // Check for definition
+                    if (data.Definition) {
+                        results.push({
+                            title: data.DefinitionSource || "Definition",
+                            content: data.Definition,
+                            url: data.DefinitionURL || '',
+                            source: 'Definition'
+                        });
+                    }
+                    
+                    // Check for abstract
+                    if (data.Abstract) {
+                        results.push({
+                            title: data.AbstractSource || "Information",
+                            content: data.Abstract,
+                            url: data.AbstractURL || '',
+                            source: data.AbstractSource || 'Web'
+                        });
+                    }
+                    
+                    // Check for related topics
+                    if (data.RelatedTopics && data.RelatedTopics.length > 0) {
+                        for (let i = 0; i < Math.min(2, data.RelatedTopics.length); i++) {
+                            const topic = data.RelatedTopics[i];
+                            if (topic.Text) {
+                                results.push({
+                                    title: "Related Information",
+                                    content: topic.Text,
+                                    url: topic.FirstURL || '',
+                                    source: 'DuckDuckGo'
+                                });
+                            }
+                        }
+                    }
+                    
+                    return results.length > 0 ? results : null;
+                } catch (error) {
+                    console.error('Web search error:', error);
+                    return null;
+                }
+            }
+
+            // Smart search that tries multiple sources
+            async smartSearch(query) {
+                const results = [];
+                
+                try {
+                    // Try Wikipedia first for factual information
+                    const wikipediaResult = await this.searchWikipedia(query);
+                    if (wikipediaResult) {
+                        results.push(wikipediaResult);
+                    }
+                    
+                    // Try web search for additional information
+                    const webResults = await this.searchWeb(query);
+                    if (webResults && webResults.length > 0) {
+                        results.push(...webResults.slice(0, 2)); // Add up to 2 web results
+                    }
+                    
+                    // If no results yet, try a basic search
+                    if (results.length === 0) {
+                        results.push({
+                            title: "Search Results",
+                            content: `I searched for "${query}" but couldn't find specific information. You might want to try searching on Google or other search engines.`,
+                            url: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+                            source: 'Search'
+                        });
+                    }
+                    
+                    return results;
+                } catch (error) {
+                    console.error('Smart search error:', error);
+                    return [{
+                        title: "Search Error",
+                        content: "I'm having trouble accessing search services at the moment. Please try again later.",
+                        url: "",
+                        source: "Error"
+                    }];
+                }
+            }
+        }
+
+        // Initialize search engine
+        const searchEngine = new WebSearchEngine();
+
+        // DOM elements
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const sourceSelector = document.getElementById('sourceSelector');
+        const locationInput = document.getElementById('locationInput');
+        const clearChatButton = document.getElementById('clearChat');
+        const attachmentButton = document.getElementById('attachmentButton');
+        const fileInput = document.getElementById('fileInput');
+        const attachmentPreview = document.getElementById('attachmentPreview');
+        const attachmentsList = document.getElementById('attachmentsList');
+        const clearAttachments = document.getElementById('clearAttachments');
+        const splashScreen = document.getElementById('splash-screen');
+        const loadingStatus = document.querySelector('.loading-status');
+
+        // Check for dark mode preference
+        function checkDarkMode() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.remove('dark');
+            }
+        }
+        
+        checkDarkMode();
+        
+        // Set up dark mode listener
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', checkDarkMode);
+        }
+
+        // Update loading text at intervals
+        const loadingTexts = [
+            "Initializing search engines...",
+            "Connecting to Wikipedia...",
+            "Loading news feeds...",
+            "Accessing weather services...",
+            "Preparing web crawlers...",
+            "Optimizing search algorithms...",
+            "Calibrating information filters...",
+            "Ready to search the web!"
+        ];
+        
+        let loadingIndex = 0;
+        const loadingInterval = setInterval(() => {
+            loadingIndex = (loadingIndex + 1) % loadingTexts.length;
+            loadingStatus.textContent = loadingTexts[loadingIndex];
+            if (loadingIndex === loadingTexts.length - 1) {
+                clearInterval(loadingInterval);
+            }
+        }, 750);
+
+        // Hide splash screen after 6 seconds
+        setTimeout(() => {
+            const fadeOut = function() {
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                }, 500);
+            };
+            
+            if (typeof splashScreen.animate === 'function') {
+                splashScreen.addEventListener('animationend', (e) => {
+                    if (e.animationName === 'fadeOut') {
+                        splashScreen.style.display = 'none';
+                        clearInterval(loadingInterval);
+                    }
+                });
+            } else {
+                fadeOut();
+                clearInterval(loadingInterval);
+            }
+        }, 6000);
+
+        // State
+        let isProcessing = false;
+        let attachments = [];
+
+        // Clear chat
+        clearChatButton.addEventListener('click', () => {
+            const welcomeMessage = chatContainer.querySelector('.flex.items-start');
+            chatContainer.innerHTML = '';
+            if (welcomeMessage) {
+                chatContainer.appendChild(welcomeMessage);
+            }
+        });
+
+        // File attachment handling
+        attachmentButton.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                attachments = Array.from(fileInput.files);
+                showAttachmentPreviews();
+            }
+        });
+
+        clearAttachments.addEventListener('click', () => {
+            attachments = [];
+            fileInput.value = '';
+            attachmentPreview.classList.add('hidden');
+            attachmentsList.innerHTML = '';
+        });
+
+        function showAttachmentPreviews() {
+            attachmentsList.innerHTML = '';
+            
+            if (attachments.length === 0) {
+                attachmentPreview.classList.add('hidden');
+                return;
+            }
+            
+            attachmentPreview.classList.remove('hidden');
+            
+            attachments.forEach((file, index) => {
+                const filePreview = document.createElement('div');
+                filePreview.className = 'relative bg-white rounded p-2 border border-light-border';
+                if (document.body.classList.contains('dark')) {
+                    filePreview.classList.add('dark:bg-gray-700', 'dark:border-dark-border');
+                }
+                
+                let previewContent = '';
+                
+                if (file.type.startsWith('image/')) {
+                    try {
+                        const imgUrl = URL.createObjectURL(file);
+                        previewContent = `<img src="${imgUrl}" class="h-16 w-16 object-cover rounded" />`;
+                    } catch (e) {
+                        previewContent = `<div class="h-16 w-16 flex items-center justify-center bg-gray-200"><span>Image</span></div>`;
+                    }
+                } else {
+                    previewContent = `
+                        <div class="h-16 w-16 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                        </div>
+                    `;
+                }
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs';
+                removeBtn.innerHTML = '×';
+                removeBtn.addEventListener('click', () => {
+                    attachments.splice(index, 1);
+                    showAttachmentPreviews();
+                    if (file.type.startsWith('image/') && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+                        const img = filePreview.querySelector('img');
+                        if (img && img.src) {
+                            URL.revokeObjectURL(img.src);
+                        }
+                    }
+                });
+                
+                filePreview.innerHTML = previewContent;
+                filePreview.appendChild(removeBtn);
+                attachmentsList.appendChild(filePreview);
+            });
+        }
+
+        // Send message when Enter is pressed (without Shift)
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Send message when button is clicked
+        sendButton.addEventListener('click', sendMessage);
+
+        // Add colorful sphere for searching animation
+        function createColorSphere() {
+            if (!document.createElement('canvas').getContext) {
+                const div = document.createElement('div');
+                div.className = 'flex-shrink-0 bg-primary text-white font-bold rounded-sm h-8 w-8 flex items-center justify-center shadow-md';
+                div.textContent = 'S';
+                return {
+                    canvas: div,
+                    stop: function() {}
+                };
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 50;
+            canvas.height = 50;
+            canvas.className = 'rounded-full';
+            canvas.style.width = '32px';
+            canvas.style.height = '32px';
+            
+            const ctx = canvas.getContext('2d');
+            let hue = 210;
+            let direction = 1;
+            let animationId;
+            
+            function drawSphere() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const gradient = ctx.createRadialGradient(
+                    canvas.width/2, canvas.height/2, 0,
+                    canvas.width/2, canvas.height/2, canvas.width/2
+                );
+                
+                gradient.addColorStop(0, `hsla(${hue}, 90%, 80%, 1)`);
+                gradient.addColorStop(0.7, `hsla(${hue}, 90%, 60%, 1)`);
+                gradient.addColorStop(1, `hsla(${hue}, 90%, 40%, 0.8)`);
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, canvas.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                hue += direction;
+                if (hue >= 280 || hue <= 180) direction *= -1;
+                
+                if (window.requestAnimationFrame) {
+                    animationId = requestAnimationFrame(drawSphere);
+                } else {
+                    animationId = setTimeout(drawSphere, 50);
+                }
+            }
+            
+            drawSphere();
+            
+            return {
+                canvas: canvas,
+                stop: function() {
+                    if (window.cancelAnimationFrame) {
+                        cancelAnimationFrame(animationId);
+                    } else {
+                        clearTimeout(animationId);
+                    }
+                }
+            };
+        }
+
+        // Function to add a message to the chat
+        function addMessage(sender, content, isMarkdown = true, searchResults = null) {
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'flex items-start';
+            
+            let avatar;
+            if (sender === 'user') {
+                avatar = `
+                    <div class="flex-shrink-0 bg-gray-300 rounded-full h-8 w-8 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                `;
+                messageContainer.innerHTML = `
+                    ${avatar}
+                    <div class="ml-3 bg-primary text-white rounded-lg py-2 px-4 max-w-[85%]">
+                        ${isMarkdown ? `<div class="markdown">${simpleMarkdown.parse(content)}</div>` : content}
+                    </div>
+                `;
+            } else {
+                avatar = `
+                    <div class="flex-shrink-0 bg-primary text-white font-bold rounded-sm h-8 w-8 flex items-center justify-center shadow-md">
+                        S
+                    </div>
+                `;
+                
+                let searchResultsHtml = '';
+                if (searchResults && searchResults.length > 0) {
+                    searchResultsHtml = '<div class="mt-4">';
+                    searchResults.forEach(result => {
+                        searchResultsHtml += `
+                            <div class="search-result">
+                                <div class="source-label">${result.source}</div>
+                                <h3>${result.title}</h3>
+                                <p>${result.content}</p>
+                                ${result.url ? `<a href="${result.url}" target="_blank" class="text-primary hover:underline text-sm">Read more →</a>` : ''}
+                            </div>
+                        `;
+                    });
+                    searchResultsHtml += '</div>';
+                }
+                
+                messageContainer.innerHTML = `
+                    ${avatar}
+                    <div class="ml-3 bg-white rounded-lg py-2 px-4 max-w-[85%]">
+                        ${isMarkdown ? `<div class="markdown">${simpleMarkdown.parse(content)}</div>` : content}
+                        ${searchResultsHtml}
+                    </div>
+                `;
+            }
+            
+            chatContainer.appendChild(messageContainer);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return messageContainer;
+        }
+
+        function addLoadingIndicator(searchType) {
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'flex items-start loading-indicator';
+            
+            const sphere = createColorSphere();
+            const sphereContainer = document.createElement('div');
+            sphereContainer.className = 'flex-shrink-0 flex items-center justify-center';
+            sphereContainer.appendChild(sphere.canvas);
+            
+            messageContainer.stopAnimation = sphere.stop;
+            
+            messageContainer.innerHTML = `
+                <div class="ml-3 bg-white rounded-lg py-2 px-4 max-w-[85%]">
+                    <div class="text-xs text-gray-500 mb-1">Searching ${searchType}...</div>
+                    <div class="flex space-x-1">
+                        <div class="typing-dot h-2 w-2 rounded-full bg-gray-500"></div>
+                        <div class="typing-dot h-2 w-2 rounded-full bg-gray-500"></div>
+                        <div class="typing-dot h-2 w-2 rounded-full bg-gray-500"></div>
+                    </div>
+                </div>
+            `;
+            
+            messageContainer.insertBefore(sphereContainer, messageContainer.firstChild);
+            chatContainer.appendChild(messageContainer);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return messageContainer;
+        }
+
+        // Function to perform search based on selected source
+        async function performSearch(query, source) {
+            let results = [];
+            let response = '';
+            
+            switch (source) {
+                case 'wikipedia':
+                    response = `I searched Wikipedia for "${query}". Here's what I found:`;
+                    const wikiResult = await searchEngine.searchWikipedia(query);
+                    if (wikiResult) {
+                        results.push(wikiResult);
+                    }
+                    break;
+                    
+                case 'news':
+                    response = `I searched for latest news about "${query}". Here are the results:`;
+                    const newsResults = await searchEngine.searchNews(query);
+                    if (newsResults) {
+                        results.push(...newsResults);
+                    }
+                    break;
+                    
+                case 'weather':
+                    const location = locationInput.value.trim() || query;
+                    response = `I searched for weather information for "${location}":`;
+                    const weatherResult = await searchEngine.searchWeather(location);
+                    if (weatherResult) {
+                        results.push(weatherResult);
+                    }
+                    break;
+                    
+                case 'web':
+                    response = `I searched the web for "${query}". Here are the results:`;
+                    const webResults = await searchEngine.searchWeb(query);
+                    if (webResults) {
+                        results.push(...webResults);
+                    }
+                    break;
+                    
+                case 'smart':
+                default:
+                    response = `I performed a smart search for "${query}" across multiple sources:`;
+                    const smartResults = await searchEngine.smartSearch(query);
+                    if (smartResults) {
+                        results.push(...smartResults);
+                    }
+                    break;
+            }
+            
+            if (results.length === 0) {
+                results.push({
+                    title: "No Results Found",
+                    content: `I couldn't find specific information about "${query}". Try rephrasing your search or using different keywords.`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+                    source: "Search"
+                });
+            }
+            
+            return { response, results };
+        }
+
+        // Function to send message and perform search
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            
+            // Add user message to chat
+            addMessage('user', message);
+            
+            // Clear input
+            userInput.value = '';
+            
+            // Get selected search source
+            const source = sourceSelector.value;
+            const searchType = sourceSelector.options[sourceSelector.selectedIndex].text;
+            
+            // Create loading indicator
+            const loadingIndicator = addLoadingIndicator(searchType);
+            
+            try {
+                // Perform search
+                const { response, results } = await performSearch(message, source);
+                
+                // Remove loading indicator
+                if (loadingIndicator.stopAnimation) {
+                    loadingIndicator.stopAnimation();
+                }
+                loadingIndicator.remove();
+                
+                // Add response with search results
+                addMessage('assistant', response, true, results);
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                
+                // Remove loading indicator
+                if (loadingIndicator.stopAnimation) {
+                    loadingIndicator.stopAnimation();
+                }
+                loadingIndicator.remove();
+                
+                // Add error message
+                addMessage('assistant', `I encountered an error while searching: ${error.message}. Please try again.`);
+            } finally {
+                // Clear attachments
+                attachments = [];
+                fileInput.value = '';
+                attachmentPreview.classList.add('hidden');
+                attachmentsList.innerHTML = '';
+                isProcessing = false;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
